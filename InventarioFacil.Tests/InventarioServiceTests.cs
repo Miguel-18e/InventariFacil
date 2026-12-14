@@ -95,4 +95,25 @@ public class InventarioServiceTests
         {
         }
     }
+    [Fact]
+public void RegistrarProducto_SinNombre_DebeRechazarProducto()
+{
+    // Arrange
+    var repository = new RepositorioFalso();
+    var servicio = new InventarioService(repository);
+
+    var producto = new Producto
+    {
+        Id = 4,
+        Nombre = "",
+        Precio = 50,
+        Stock = 10
+    };
+
+    // Act
+    var resultado = servicio.RegistrarProducto(producto);
+
+    // Assert
+    Assert.False(resultado);
+}
 }

@@ -12,12 +12,17 @@ public class InventarioService
     }
 
     public bool RegistrarProducto(Producto producto)
+{
+    ArgumentNullException.ThrowIfNull(producto);
+
+    if (string.IsNullOrWhiteSpace(producto.Nombre))
     {
-        ArgumentNullException.ThrowIfNull(producto);
-
-        _productos.Add(producto);
-        _repository.Guardar(producto);
-
-        return true;
+        return false;
     }
+
+    _productos.Add(producto);
+    _repository.Guardar(producto);
+
+    return true;
+}
 }
