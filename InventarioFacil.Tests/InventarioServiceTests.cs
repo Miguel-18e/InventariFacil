@@ -1,5 +1,6 @@
 
 using InventarioFacil;
+using Moq;
 using Xunit;
 
 namespace InventarioFacil.Tests;
@@ -10,7 +11,8 @@ public class InventarioServiceTests
     public void RegistrarProducto_DatosValidos_DebeRegistrarProducto()
     {
         // Arrange
-        var servicio = new InventarioService();
+        var repository = new RepositorioFalso();
+        var servicio = new InventarioService(repository);
 
         var producto = new Producto
         {
@@ -25,5 +27,72 @@ public class InventarioServiceTests
 
         // Assert
         Assert.True(resultado);
+    }
+
+    [Fact]
+    public void RegistrarProducto_ConMock_DebeGuardarProducto()
+    {
+        // Arrange
+        var mockRepository = new Mock<IProductoRepository>();
+
+        mockRepository
+            .Setup(r => r.Guardar(It.IsAny<Producto>()))
+            .Verifiable();
+
+        var servicio = new InventarioService(mockRepository.Object);
+
+        var producto = new Producto
+        {
+            Id = 2,
+            Nombre = "Mouse",
+            Precio = 30,
+            Stock = 5
+        };
+
+        // Act
+        servicio.RegistrarProducto(producto);
+
+        // Assert
+        mockRepository.Verify(
+            r => r.Guardar(It.IsAny<Producto>()),
+            Times.Once
+        );
+    }
+
+    [Fact]
+    public void RegistrarProducto_ConMock_DebeGuardarElProductoCorrecto()
+    {
+        // Arrange
+        var mockRepository = new Mock<IProductoRepository>();
+
+        var producto = new Producto
+        {
+            Id = 3,
+            Nombre = "Monitor",
+            Precio = 500,
+            Stock = 4
+        };
+
+        mockRepository
+            .Setup(r => r.Guardar(producto))
+            .Verifiable();
+
+        var servicio = new InventarioService(mockRepository.Object);
+
+        // Act
+        servicio.RegistrarProducto(producto);
+
+        // Assert
+        mockRepository.Verify(
+            r => r.Guardar(producto),
+            Times.Once
+        );
+    }
+
+    private class RepositorioFalso : IProductoRepository
+    {
+        public void Guardar(Producto producto)
+        {
+        }
     }
 }
