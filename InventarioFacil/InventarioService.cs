@@ -7,7 +7,10 @@ public class InventarioService
 
     public bool RegistrarProducto(Producto producto)
     {
+        ArgumentNullException.ThrowIfNull(producto);
+
         _productos.Add(producto);
+
         return true;
     }
 }
